@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { fillAll } from "../../plugins/connect/fill.mjs";
+import { fillAll, mergeReply } from "../../plugins/connect/fill.mjs";
 import { setUpCodex, setUpCopilot } from "../../plugins/connect/setup.mjs";
 import { enrich, findProjects, gitHistory, needsPlan, parsePicks, readmeGoal, refreshTracked, track } from "../../plugins/connect/projects.mjs";
 
@@ -112,6 +112,33 @@ describe("first drafts", () => {
     expect(kept).toContain("## Goal\nMine.\n## Plan\n- [ ] Mine\n## Next\nGo");
     expect(kept).toContain(`## Log\n- ${today} · Git · Add login`);
     expect(needsPlan(kept)).toBe(false);
+  });
+
+  it("takes only the plan sections from a read-only tool's reply", () => {
+    const before = `---\napsis: ${ID}\nname: X\n---\n## Goal\n\n## Plan\n\n## Next\n\n## Ideas\n- Dark mode\n\n## Log\n- 2026-12-20 · Git · First\n`;
+    const reply = "Here you go\n<<<APSIS.md\n---\napsis: changed\nname: Y\n---\n## Goal\nShip it.\n\n## Plan\n- [x] One\n- [ ] Two\n\n## Next\nDo two\n\n## Links\n- Live: https://x.dev\n\n## Log\n- forged\nAPSIS.md>>>";
+    const merged = mergeReply(before, reply)!;
+    expect(merged).toContain(`apsis: ${ID}\nname: X`);
+    expect(merged).toContain("## Goal\nShip it.\n\n## Plan\n- [x] One\n- [ ] Two\n\n## Next\nDo two\n\n## Links\n- Live: https://x.dev");
+    expect(merged).toContain("## Ideas\n- Dark mode");
+    expect(merged).toContain("## Log\n- 2026-12-20 · Git · First");
+    expect(merged).not.toContain("forged");
+    expect(needsPlan(merged)).toBe(false);
+    expect(mergeReply(before, "no markers here")).toBeNull();
+    expect(mergeReply(before, "<<<APSIS.md\n## Goal\nOnly a goal\nAPSIS.md>>>")).toBeNull();
+  });
+
+  it("fills with Codex or Antigravity from their reply, and says which tool failed", async () => {
+    const dirs = [0, 1].map(() => repo().dir);
+    const start = `---\napsis: ${ID}\nname: X\n---\n## Goal\n\n## Plan\n\n## Next\n`;
+    for (const d of dirs) put(join(d, "APSIS.md"), start);
+    const runner = async (dir: string) => dirs.indexOf(dir) === 0
+      ? { code: 0, out: "", err: "", reply: "<<<APSIS.md\n## Goal\nWorks.\n## Plan\n- [ ] a\n## Next\nGo\nAPSIS.md>>>" }
+      : { code: 0, out: "", err: "", reply: "I couldn't read the project." };
+    const results: Record<number, unknown> = {};
+    await fillAll(dirs.map((dir) => ({ dir, name: dir })), async (p: { dir: string }, r: unknown) => { results[dirs.indexOf(p.dir)] = r; }, { runner, tool: "antigravity" });
+    expect(results).toEqual({ 0: { ok: true, goal: "Works." }, 1: { ok: false, error: "Antigravity finished without filling in the plan" } });
+    expect(readFileSync(join(dirs[1], "APSIS.md"), "utf8")).toBe(start);
   });
 
   it("fills with Claude, and puts the file back if the top block changes", async () => {

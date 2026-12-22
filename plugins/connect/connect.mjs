@@ -7,7 +7,7 @@ import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
-import { fillAll } from "./fill.mjs";
+import { availableFillers, FILLERS, fillAll } from "./fill.mjs";
 import { setUpCodex, setUpCopilot } from "./setup.mjs";
 import { findProjects, needsPlan, parsePicks, sync, refreshTracked, track } from "./projects.mjs";
 
@@ -95,8 +95,8 @@ const LABELS = { "claude-code": "Claude", antigravity: "Antigravity", codex: "Co
 const list = (items, and = "and") => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${and} ${items.at(-1)}`);
 const ago = (d) => { const n = Math.floor((Date.now() - d) / 864e5); return n < 1 ? "today" : n === 1 ? "1 day ago" : `${n} days ago`; };
 
-/** Asks which projects to track, writes their first drafts, then offers to have Claude fill in any empty plans. */
-async function pickProjects(hasClaude) {
+/** Asks which projects to track, writes their first drafts, then offers to have a coding tool fill in any empty plans. */
+async function pickProjects() {
   if (!process.stdin.isTTY) return; // nobody to answer, e.g. when run from a script
   const projects = await findProjects();
   if (!projects.length) return console.log("\nNo projects found yet. Open one in your coding tool and ask it to track the project with Apsis.");
@@ -124,15 +124,32 @@ async function pickProjects(hasClaude) {
   const file = (p) => join(p.dir, "APSIS.md");
   const empty = projects.filter((p) => existsSync(file(p)) && needsPlan(readFileSync(file(p), "utf8")));
   if (!empty.length) return rl.close();
-  if (!hasClaude) {
+  const later = "Each fills in the next time you open it in your coding tool.";
+  const fillers = availableFillers();
+  if (!fillers.length) {
     rl.close();
-    return console.log(`\n${empty.length} tracked ${empty.length === 1 ? "project still has" : "projects still have"} no plan. Each fills in the next time you open it in your coding tool.`);
+    return console.log(`\n${empty.length} tracked ${empty.length === 1 ? "project still has" : "projects still have"} no plan. ${later}`);
   }
   console.log(`\n${empty.length} tracked ${empty.length === 1 ? "project has" : "projects have"} no plan yet: ${empty.map((p) => p.name).join(", ")}.`);
-  console.log("Claude can fill them in now. It reads each project and may only edit its APSIS.md: no other files, no commands.");
-  const answer = (await ask(`Fill in ${empty.length === 1 ? "it" : "them"} now, using your Claude plan, about a minute each? [Y/n] `)).trim().toLowerCase();
+  console.log("A coding tool can fill them in now. It reads each project and can only change its APSIS.md: no other files, no commands.");
+  let tool;
+  if (fillers.length === 1) {
+    const f = FILLERS[fillers[0]];
+    const answer = (await ask(`Fill in ${empty.length === 1 ? "it" : "them"} now with ${f.label}, using ${f.account}, about a minute each? [Y/n] `)).trim().toLowerCase();
+    if (!answer || answer.startsWith("y")) tool = fillers[0];
+  } else {
+    console.log("");
+    fillers.forEach((id, i) => console.log(`  ${i + 1}  ${FILLERS[id].label} (uses ${FILLERS[id].account})`));
+    console.log(`  ${fillers.length + 1}  Skip for now`);
+    for (;;) {
+      const answer = (await ask(`Fill in ${empty.length === 1 ? "it" : "them"} with which tool, about a minute each? [1] `)).trim();
+      const n = answer ? Number(answer) : 1;
+      if (Number.isInteger(n) && n >= 1 && n <= fillers.length + 1) { tool = fillers[n - 1]; break; }
+      console.log(`Type a number from 1 to ${fillers.length + 1}.`);
+    }
+  }
   rl.close();
-  if (answer && !answer.startsWith("y")) return console.log("Skipped. Each fills in the next time you open it in your coding tool.");
+  if (!tool) return console.log(`Skipped. ${later}`);
 
   console.log("");
   let filled = 0;
@@ -142,7 +159,7 @@ async function pickProjects(hasClaude) {
     console.log(`  ✓ ${p.name}: ${r.goal}`);
     const id = readFileSync(file(p), "utf8").match(/^\s*apsis:\s*["']?([0-9a-f-]{36})/im)?.[1];
     if (id) await sync(id, file(p), post, p);
-  });
+  }, { tool });
   console.log(`\nFilled in ${filled} of ${empty.length}.${filled < empty.length ? " The rest fill in the next time you open them in your coding tool." : ""}`);
 }
 
@@ -166,7 +183,7 @@ try {
   console.log(tools.length ? `Connected ${list(tools)}.` : "Connected, but I didn't find Claude Code, Antigravity, Codex or Copilot CLI on this computer.");
   // Projects already tracked get their last-worked date and the tools they were found in.
   await refreshTracked(await findProjects(), post);
-  await pickProjects(tools.includes("Claude Code"));
+  await pickProjects();
   console.log(`\nAll set. Restart ${list(tools, "or") || "your coding tool"}, then see your projects at ${app}`);
   if (tools.includes("Codex")) console.log("In Codex, type /hooks once and trust the two Apsis hooks: Codex skips new hooks until you do.");
 } catch (e) {

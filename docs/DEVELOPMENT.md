@@ -19,6 +19,8 @@ Only the project name, repository address, commit titles and `APSIS.md` are sent
 
 After editing anything in `plugins/`, run `node plugins/build.mjs`.
 
+The connect command can fill in empty plans right away with Claude Code, Codex or Antigravity, whichever command-line tools are installed (`claude`, `codex`, `agy`); the person picks one. Claude Code may edit only `APSIS.md`. Codex (read-only sandbox) and Antigravity (plan mode) can't change files at all: they reply with the new file, and `plugins/connect/fill.mjs` takes just its Goal, Plan, Next and Links sections, keeping the top block, Log and everything else as they were.
+
 ## Run locally
 
 Needs Node 22, Java 21 and the Firebase CLI. No Firebase project is required.
