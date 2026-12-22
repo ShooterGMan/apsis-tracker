@@ -58,7 +58,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <section className="max-w-lg pt-8">
           <h1 className="text-4xl font-semibold tracking-tight">Put your first project in orbit</h1>
           <p className="mt-4 text-lg text-muted">On the computer where you code, paste this into a terminal. It sets up your coding tools and lets you pick which projects to track.</p>
-          <div className="mt-6"><CopyCommand text={connectCommand()} /></div>
+          <div className="mt-6"><CopyCommand text={connectCommand(uid)} /></div>
         </section>
       ) : (
         <>

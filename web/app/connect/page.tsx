@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { approveComputer } from "@/app/actions";
 import { Mark } from "@/components/shell";
+import { SignOut } from "@/components/sign-out";
+import { clientConfig } from "@/lib/client-config";
 import { requireUser } from "@/lib/firebase";
 import { headers } from "next/headers";
 import { clientIp } from "@/lib/limits";
@@ -12,8 +14,8 @@ export const metadata: Metadata = { title: "Connect a computer" };
 export default async function Connect({ searchParams }: PageProps<"/connect">) {
   const { code: raw, done } = await searchParams;
   const code = typeof raw === "string" && /^[A-Z]{4}-[A-Z]{4}$/.test(raw) ? raw : null;
-  await requireUser(code ? `/connect?code=${code}` : "/connect");
-  const info = code && !done ? await pairingInfo(code, clientIp(await headers())) : null;
+  const user = await requireUser(code ? `/connect?code=${code}` : "/connect");
+  const info = code && !done ? await pairingInfo(code, clientIp(await headers()), user.uid) : null;
   const name = info?.name;
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col items-start justify-center px-5 py-12">
@@ -23,6 +25,14 @@ export default async function Connect({ searchParams }: PageProps<"/connect">) {
           <h1 className="mt-6 text-4xl font-semibold tracking-tight">Approved</h1>
           <p className="mt-3 text-lg text-muted">Go back to your terminal to choose which projects to track.</p>
           <Link href="/" className="btn mt-8">See your projects</Link>
+        </>
+      ) : name && !info!.rightAccount ? (
+        <>
+          <h1 className="mt-6 text-4xl font-semibold tracking-tight">Wrong account</h1>
+          <p className="mt-3 text-lg text-muted break-words">You’re signed in here as {user.email}, but the command was copied from a different Apsis account’s settings.</p>
+          <p className="mt-3 text-lg text-muted">Switch to that account to connect {name} to it.</p>
+          <div className="mt-8 w-full"><SignOut config={clientConfig()} label="Switch account" next={`/connect?code=${code}`} primary /></div>
+          <p className="mt-4 text-[15px] text-muted">Meant to connect it to this account? Copy the command from Settings here and run it again.</p>
         </>
       ) : name ? (
         <>

@@ -1,6 +1,7 @@
 import "server-only";
-import { randomBytes, randomInt } from "node:crypto";
-import { db } from "./firebase";
+import { createHmac, randomBytes, randomInt } from "node:crypto";
+import { env } from "./env";
+import { auth, db } from "./firebase";
 import { allow, tooMany } from "./limits";
 import { sha256 } from "./store";
 
@@ -24,6 +25,25 @@ export async function listComputers(uid: string): Promise<Computer[]> {
 export async function removeComputer(uid: string, id: string) {
   const doc = await tokens.doc(id).get();
   if (doc.data()?.uid === uid) await doc.ref.delete();
+}
+
+/**
+ * A short code for an account, put in the connect command copied from its Settings, so the command can tell which
+ * account it's meant for. Keyed with a server secret, so it can't be worked out from a user id, and reveals nothing.
+ */
+export const accountHint = (uid: string) => createHmac("sha256", env("ACTION_SECRET")).update(`account:${uid}`).digest("hex").slice(0, 16);
+
+/** "s…@gmail.com": enough for the owner to recognise their account in a terminal, without printing the address. */
+export async function maskedEmail(uid: string) {
+  const email = (await auth.getUser(uid).catch(() => null))?.email ?? "";
+  const [name, domain] = email.split("@");
+  return name && domain ? `${name[0]}…@${domain}` : "another account";
+}
+
+/** Removes the computer whose token this is. Used when the connect command moves a computer to another account. */
+export async function revokeToken(request: Request) {
+  const token = request.headers.get("authorization")?.match(/^Bearer (apsis_[\w-]+)$/)?.[1];
+  if (token) await tokens.doc(sha256(token)).delete();
 }
 
 export async function userFromBearer(request: Request): Promise<string | null> {
@@ -53,14 +73,15 @@ const connects = db.collection("connects");
 const LETTERS = "BCDFGHJKLMNPQRSTVWXZ"; // no vowels or lookalikes
 const LIFETIME = 10 * 60_000;
 /** network: a hash of the address the request came from, to warn when someone approves from elsewhere. */
-type Pairing = { code: string; name: string; uid: string | null; expires: FirebaseFirestore.Timestamp; network?: string; created_at?: string };
+/** account: the hint from the command, when it was copied from an account's Settings. Only that account may approve. */
+type Pairing = { code: string; name: string; uid: string | null; expires: FirebaseFirestore.Timestamp; network?: string; created_at?: string; account?: string | null };
 const live = (p: Pairing | undefined): p is Pairing => !!p && p.expires.toMillis() > Date.now();
 
-export async function startPairing(name: string, ip: string) {
+export async function startPairing(name: string, ip: string, account: string | null = null) {
   const secret = randomBytes(32).toString("base64url");
   const raw = Array.from({ length: 8 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
   const code = `${raw.slice(0, 4)}-${raw.slice(4)}`;
-  await connects.doc(sha256(secret)).set({ code, name, uid: null, expires: new Date(Date.now() + LIFETIME), network: sha256(`net:${ip}`), created_at: new Date().toISOString() });
+  await connects.doc(sha256(secret)).set({ code, name, uid: null, expires: new Date(Date.now() + LIFETIME), network: sha256(`net:${ip}`), created_at: new Date().toISOString(), account });
   return { secret, code };
 }
 
@@ -70,10 +91,10 @@ async function findPairing(code: string) {
 }
 
 /** What the approval page shows: the computer's name, when it asked, and whether it asked from the same network. */
-export async function pairingInfo(code: string, ip: string) {
+export async function pairingInfo(code: string, ip: string, uid: string) {
   const p = (await findPairing(code))?.data() as Pairing | undefined;
   if (!p) return null;
-  return { name: p.name, created_at: p.created_at ?? null, sameNetwork: p.network === sha256(`net:${ip}`) };
+  return { name: p.name, created_at: p.created_at ?? null, sameNetwork: p.network === sha256(`net:${ip}`), rightAccount: !p.account || p.account === accountHint(uid) };
 }
 
 export async function approvePairing(uid: string, code: string) {
@@ -82,6 +103,7 @@ export async function approvePairing(uid: string, code: string) {
   return db.runTransaction(async (tx) => {
     const p = (await tx.get(doc.ref)).data() as Pairing | undefined;
     if (!live(p) || p.uid) return false;
+    if (p.account && p.account !== accountHint(uid)) return false; // meant for a different account
     tx.update(doc.ref, { uid });
     return true;
   });

@@ -40,7 +40,7 @@ export default async function Settings({ searchParams }: PageProps<"/settings">)
       <section className="mt-10">
         <h2 className="text-2xl font-semibold">Coding tools</h2>
         <p className="mt-2 max-w-[60ch] text-muted">Paste this into a terminal on each computer where you code. It sets up Claude Code, Antigravity, Codex and Copilot CLI, and lets you pick projects. Run it again any time to add more.</p>
-        <div className="mt-4"><CopyCommand text={connectCommand()} /></div>
+        <div className="mt-4"><CopyCommand text={connectCommand(uid)} /></div>
         {computers.length > 0 && (
           <ul className="mt-4 divide-y divide-line">
             {computers.map((c) => (

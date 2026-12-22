@@ -560,3 +560,28 @@ describe("home screen widget", () => {
     expect((await db.collection("widgets").where("uid", "==", u.uid).get()).size).toBe(0);
   });
 });
+
+describe("moving a computer between accounts", () => {
+  it("lets only the account the command came from approve, and tells the command whose computer it is", async () => {
+    const { accountHint, approvePairing } = await import("@/lib/tokens");
+    expect(accountHint(a.uid)).toMatch(/^[0-9a-f]{16}$/);
+    expect(accountHint(a.uid)).not.toBe(accountHint(b.uid));
+    const settings = await (await fetch(`${APP}/settings`, { headers: { cookie: b.cookie } })).text();
+    expect(settings).toContain(accountHint(b.uid)); // the command copied from b's Settings names b
+
+    const p = await (await post("/api/connect", { name: "Shared PC", account: accountHint(b.uid) })).json();
+    const page = await (await fetch(p.url, { headers: { cookie: a.cookie } })).text();
+    expect(page).toContain("Wrong account");
+    expect(page).not.toContain(">Approve<");
+    expect(await approvePairing(a.uid, p.code)).toBe(false);
+    expect(await (await fetch(p.url, { headers: { cookie: b.cookie } })).text()).toContain("Approve");
+    expect(await approvePairing(b.uid, p.code)).toBe(true);
+    const { token } = await (await post("/api/connect/poll", { secret: p.secret })).json();
+
+    const who = await (await fetch(`${APP}/api/token`, { headers: { authorization: `Bearer ${token}` } })).json();
+    expect(who).toMatchObject({ ok: true, account: accountHint(b.uid), email: expect.stringMatching(/^t…@example\.com$/) });
+    expect((await fetch(`${APP}/api/token`, { method: "DELETE", headers: { authorization: `Bearer ${token}` } })).status).toBe(204);
+    expect((await fetch(`${APP}/api/token`, { headers: { authorization: `Bearer ${token}` } })).status).toBe(401);
+    expect((await fetch(`${APP}/api/token`, { method: "DELETE" })).status).toBe(401);
+  });
+});

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Connects this computer to Apsis Tracker. Usage: npx -y <app>/connect.tgz <app>
+// Connects this computer to Apsis Tracker. Usage: npx -y <app>/connect.tgz <app> [account]
+// account: a short code for the account whose Settings the command was copied from (older commands leave it out).
 import { execSync, spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, hostname } from "node:os";
@@ -16,6 +17,7 @@ const stop = (message) => { console.error(`\n${message}`); process.exit(1); };
 
 let app;
 try { app = new URL(process.argv[2]).origin; } catch { stop("Copy the whole command from Apsis, including the address at the end."); }
+const account = /^[0-9a-f]{16}$/.test(process.argv[3] ?? "") ? process.argv[3] : null;
 
 let token;
 async function post(path, body) {
@@ -33,8 +35,8 @@ function openBrowser(url) {
 }
 
 async function pair() {
-  const { secret, code, url } = await post("/api/connect", { name: hostname().slice(0, 60) || "My computer" });
-  console.log(`\nApprove this computer in your browser. The code should be ${code}\nIf nothing opens, go to ${url}\n`);
+  const { secret, code, url } = await post("/api/connect", { name: hostname().slice(0, 60) || "My computer", account });
+  console.log(`\nApprove this computer in your browser, signed in to the account you copied this command from. The code should be ${code}\nIf nothing opens, go to ${url}\n`);
   openBrowser(url);
   for (;;) {
     await new Promise((r) => setTimeout(r, 2000));
@@ -44,14 +46,24 @@ async function pair() {
   }
 }
 
-/** A token saved by an earlier run, if it's for this Apsis and still works. Running the command again then just updates the plugins. */
+/**
+ * A token saved by an earlier run, if it's for this Apsis and still works, with the account it belongs to.
+ * Running the command again then just updates the plugins, unless it was copied from a different account.
+ */
 async function savedToken() {
   try {
     const saved = JSON.parse(readFileSync(join(apsis, "config.json"), "utf8"));
     if (saved.url !== app || !saved.token) return null;
     const res = await fetch(`${app}/api/token`, { headers: { authorization: `Bearer ${saved.token}` }, signal: AbortSignal.timeout(15000) });
-    return res.ok ? saved.token : null;
+    if (!res.ok) return null;
+    const info = await res.json().catch(() => ({}));
+    return { token: saved.token, account: info.account ?? null, email: info.email ?? null };
   } catch { return null; }
+}
+
+/** Disconnects the old account, so its Settings stop listing this computer. */
+async function revoke(old) {
+  await fetch(`${app}/api/token`, { method: "DELETE", headers: { authorization: `Bearer ${old}` }, signal: AbortSignal.timeout(15000) }).catch(() => {});
 }
 
 /** The claude command is a script on Windows, so it has to run through the shell. */
@@ -135,9 +147,15 @@ async function pickProjects(hasClaude) {
 }
 
 try {
-  token = await savedToken();
-  if (token) console.log("\nThis computer is already connected. Updating the plugins.");
-  else token = await pair();
+  const saved = await savedToken();
+  if (saved && account && saved.account && saved.account !== account) {
+    console.log(`\nThis computer is connected to the Apsis account ${saved.email ?? "of someone else"}. Moving it to the account you copied this command from.`);
+    token = await pair();
+    await revoke(saved.token);
+  } else if (saved) {
+    token = saved.token;
+    console.log(`\nThis computer is already connected${saved.email ? ` to ${saved.email}` : ""}. Updating the plugins.`);
+  } else token = await pair();
   mkdirSync(apsis, { recursive: true });
   writeFileSync(join(apsis, "config.json"), JSON.stringify({ token, url: app }, null, 2), { mode: 0o600 });
   const tools = [];
