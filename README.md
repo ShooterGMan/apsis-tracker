@@ -2,7 +2,15 @@
 
 Keeps track of your vibe-coded projects and reminds you what's next when one goes quiet.
 
-Use it at https://apsis--studio-2354583548-7a89f.asia-southeast1.hosted.app (sign in with Google), or get the Android app from [Releases](https://github.com/ShooterGMan/apsis-tracker/releases/latest). MIT licensed.
+## Use Apsis
+
+You don't need to install or set up anything except the connection to your coding tools. It's free, and all you need is a Google account.
+
+1. Open https://apsis--studio-2354583548-7a89f.asia-southeast1.hosted.app and choose **Continue with Google**. On Android, you can install the app from [Releases](https://github.com/ShooterGMan/apsis-tracker/releases/latest) instead.
+2. Answer the welcome questions about when you code and how often to be reminded.
+3. In Settings, copy the connect command and run it in a terminal on each computer where you code. It links Claude Code, Antigravity, Codex and Copilot CLI, and lets you choose which projects to track.
+
+Everything below is for developers who want to work on the code or host their own copy. MIT licensed.
 
 ## How it works
 
@@ -21,7 +29,9 @@ Only the project name, repository address, commit titles and `APSIS.md` are sent
 
 After editing anything in `plugins/`, run `node plugins/build.mjs`.
 
-## Run locally
+## For developers
+
+### Run locally
 
 Needs Node 22, Java 21 and the Firebase CLI. No Firebase project is required.
 
@@ -34,7 +44,7 @@ npm run local                    # http://localhost:3100
 
 Google sign-in uses a local stand-in: choose "Add new account" and make one up.
 
-## Test
+### Test
 
 ```
 npm test                         # rules, parser, hook, connect command
@@ -45,9 +55,9 @@ npm run test:integration         # in a third: sign-in, access, APIs, reminders
 
 `start:test` accepts self-signed certificates so tests can stand in for a push service. Never use it for real.
 
-## Deploy
+### Host your own copy (optional)
 
-Needs a Firebase project on the pay-as-you-go (Blaze) plan. Run these from this folder after `firebase use <project>`.
+Only needed if you want your own separate Apsis on your own servers. People using the site above skip this. Needs a Firebase project on the pay-as-you-go (Blaze) plan. Run these from this folder after `firebase use <project>`.
 
 1. `firebase apps:create WEB "Apsis Tracker"`, then `firebase apps:sdkconfig WEB`.
 2. In the Firebase console, turn on Google under Authentication (set the app name and your support email there; Google shows them on the sign-in screen), and create a Firestore database.
