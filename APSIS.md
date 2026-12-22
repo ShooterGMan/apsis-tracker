@@ -57,6 +57,7 @@ A simple, beautiful tracker that shows every vibe-coded project in one place and
 Sign in on the live site from a second Google account to check sign-up works for others, then set up the widget on your phone.
 
 ## Log
+- 2026-12-22 · Claude Code · Gave the GitHub page a visual README with screenshots of demo projects, a social preview image and topics; developer docs moved to docs/DEVELOPMENT.md
 - 2026-12-22 · Claude Code · Published the code as open source (MIT) on GitHub with a clean history, and released the Android app 1.2.0 there
 - 2026-12-22 · Claude Code · Opened sign-up to everyone with rate limits, data download, account deletion, a privacy page and security headers; added pictures to ideas and an Android home screen widget (app 1.2.0)
 - 2026-12-22 · Claude Code · Added today's pick on the home page and sharing links or text to a project's ideas from the phone; Android app 1.1.0
