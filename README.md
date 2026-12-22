@@ -22,8 +22,6 @@ Apsis keeps track of everything you're vibe coding and nudges you about the one 
   <img src="docs/images/home-dark.png" width="860" alt="The Apsis home screen: projects orbit a sun, with recent ones close in and quiet ones drifting outward past a dashed line">
 </picture>
 
-<sub>Closer to the sun means worked on more recently. Past the dashed line, Apsis reminds you.</sub>
-
 </div>
 
 ## Why
