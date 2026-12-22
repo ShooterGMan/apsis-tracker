@@ -1,0 +1,20 @@
+{
+  "name": "apsis",
+  "version": "0.1.0",
+  "description": "Keeps your projects in Apsis Tracker up to date: activity, plan and next step.",
+  "userConfig": {
+    "api_token": {
+      "type": "string",
+      "title": "Apsis API token",
+      "description": "Filled in for you by the connect command in Apsis Tracker",
+      "sensitive": true,
+      "required": true
+    },
+    "server_url": {
+      "type": "string",
+      "title": "Apsis server URL",
+      "description": "The address of your Apsis Tracker",
+      "default": "http://localhost:3100"
+    }
+  }
+}

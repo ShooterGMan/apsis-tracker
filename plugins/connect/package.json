@@ -1,0 +1,1 @@
+{ "name": "apsis-connect", "version": "0.1.0", "description": "Connects this computer to Apsis Tracker", "type": "module", "bin": "connect.mjs", "engines": { "node": ">=20" } }

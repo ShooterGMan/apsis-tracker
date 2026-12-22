@@ -1,0 +1,6 @@
+{
+  "name": "apsis-tracker",
+  "description": "Apsis Tracker for Claude Code",
+  "owner": { "name": "Apsis Tracker" },
+  "plugins": [{ "name": "apsis", "source": "./claude-code", "description": "Keeps your projects in Apsis Tracker up to date: activity, plan and next step." }]
+}

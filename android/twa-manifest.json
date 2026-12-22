@@ -1,0 +1,66 @@
+{
+  "packageId": "app.apsis.tracker",
+  "host": "apsis--studio-2354583548-7a89f.asia-southeast1.hosted.app",
+  "name": "Apsis Tracker",
+  "launcherName": "Apsis",
+  "display": "standalone",
+  "themeColor": "#0C1420",
+  "themeColorDark": "#0C1420",
+  "navigationColor": "#0C1420",
+  "navigationColorDark": "#0C1420",
+  "navigationDividerColor": "#0C1420",
+  "navigationDividerColorDark": "#0C1420",
+  "backgroundColor": "#0C1420",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://apsis--studio-2354583548-7a89f.asia-southeast1.hosted.app/icon-512.png",
+  "maskableIconUrl": "https://apsis--studio-2354583548-7a89f.asia-southeast1.hosted.app/icon-512.png",
+  "monochromeIconUrl": "https://apsis--studio-2354583548-7a89f.asia-southeast1.hosted.app/badge-96.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "~/.apsis/android/apsis-release.keystore",
+    "alias": "apsis"
+  },
+  "appVersionName": "1.2.0",
+  "appVersionCode": 3,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://apsis--studio-2354583548-7a89f.asia-southeast1.hosted.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://apsis--studio-2354583548-7a89f.asia-southeast1.hosted.app/",
+  "minSdkVersion": 21,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.2.0",
+  "shareTarget": {
+    "action": "/api/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "image",
+          "accept": [
+            "image/*"
+          ]
+        }
+      ]
+    }
+  }
+}

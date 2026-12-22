@@ -1,0 +1,6 @@
+{
+  "apsis": {
+    "SessionStart": [{ "type": "command", "command": "node ./scripts/ping.mjs start antigravity", "timeout": 15 }],
+    "Stop": [{ "type": "command", "command": "node ./scripts/ping.mjs stop antigravity", "timeout": 15 }]
+  }
+}

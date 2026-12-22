@@ -1,0 +1,15 @@
+node_modules/
+*.log
+.env*
+!.env.example
+.emulator/
+.firebase/
+
+# Android app: build output and the signing key (kept in ~/.apsis/android, never here)
+android/.gradle/
+android/app/build/
+android/build/
+android/dist/
+android/local.properties
+*.keystore
+*.jks

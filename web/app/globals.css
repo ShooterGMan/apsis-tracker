@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#eef1f6, #0c1420);
+  --surface: light-dark(#ffffff, #131e2d);
+  --ink: light-dark(#14202e, #e9eef5);
+  --muted: light-dark(#52617a, #97a6bb);
+  --line: light-dark(#d3dbe6, #25344a);
+  /* Temperature carries state: warm is close to the centre, cool has drifted. */
+  --near: light-dark(#e28a12, #f4ae45);
+  --far: light-dark(#4a6fb0, #86a8e0);
+  --danger: light-dark(#b3261e, #ff9d94);
+  --good: light-dark(#1e7f4f, #6fd39d);
+  /* Chart line: the near amber, one step deeper in dark mode so a 2px line doesn't glare. */
+  --chart: light-dark(#e28a12, #d68822);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-near: var(--near);
+  --color-far: var(--far);
+  --color-danger: var(--danger);
+  --color-good: var(--good);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+}
+
+@layer base {
+  body { background: var(--bg); color: var(--ink); }
+  h1, h2 { font-family: var(--font-heading); text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--far); outline-offset: 3px; border-radius: 4px; }
+  button, summary, select { cursor: pointer; }
+  button:disabled { cursor: default; opacity: 0.55; }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 text-[15px] font-medium transition-colors hover:border-muted; }
+  .btn-primary { @apply border-ink bg-ink text-bg hover:border-ink hover:opacity-90; }
+  .field { @apply min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base; }
+  .chip { @apply inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-3.5 transition-colors hover:border-muted aria-[current=page]:border-ink aria-[current=page]:bg-surface aria-[current=page]:font-medium; }
+  .link { @apply underline decoration-line decoration-2 underline-offset-4 hover:decoration-current; }
+}
+
+/* Each body settles outward from the centre into its orbit, once. */
+@keyframes settle { from { left: var(--sun-x); top: 50%; opacity: 0; } }
+.body { animation: settle 1.1s cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: var(--delay); }
+
+@media (prefers-reduced-motion: reduce) {
+  .body { animation: none; }
+  * { transition: none !important; }
+}

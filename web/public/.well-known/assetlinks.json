@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.apsis.tracker",
+      "sha256_cert_fingerprints": ["EE:ED:0D:0B:62:F3:A1:FF:23:C0:7E:C1:3E:07:FE:A6:AA:FA:2B:E2:69:36:0C:DF:4C:54:FD:8D:C9:CC:5B:5B"]
+    }
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "connects", "fieldPath": "expires", "ttl": true, "indexes": [] }
+  ]
+}

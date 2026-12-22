@@ -1,0 +1,16 @@
+# Settings for Firebase App Hosting.
+runConfig: { minInstances: 0, maxInstances: 2, memoryMiB: 512 }
+env:
+  - { variable: APP_URL, value: "https://apsis--studio-2354583548-7a89f.asia-southeast1.hosted.app" }
+  - { variable: WEB_CONFIG, value: "{\"projectId\":\"studio-2354583548-7a89f\",\"appId\":\"1:812563074845:web:648247130c906c35525bf4\",\"storageBucket\":\"studio-2354583548-7a89f.firebasestorage.app\",\"apiKey\":\"AIzaSyDfCBlxQBcM37XcsKtJzxb9R5NjpwFBt3M\",\"authDomain\":\"studio-2354583548-7a89f.firebaseapp.com\",\"messagingSenderId\":\"812563074845\",\"projectNumber\":\"812563074845\",\"version\":\"2\"}" }
+  - { variable: VAPID_SUBJECT, value: "https://apsis--studio-2354583548-7a89f.asia-southeast1.hosted.app" }
+  - { variable: NEXT_PUBLIC_VAPID_PUBLIC_KEY, value: "BBmW349qYknsJSXP_CmzXFx4SiYZ-9erEne-XvXG8K0OFynn66kA1XOblYfxqsGvmTKTG5MG5ZOVu4zEWG1h6aE" }
+  - { variable: VAPID_PRIVATE_KEY, secret: VAPID_PRIVATE_KEY }
+  - { variable: CRON_SECRET, secret: CRON_SECRET }
+  - { variable: ACTION_SECRET, secret: ACTION_SECRET }
+  - { variable: GITHUB_APP_ID, value: "6339521" }
+  - { variable: GITHUB_APP_SLUG, value: "apsis-tracker-f092" }
+  - { variable: GITHUB_APP_CLIENT_ID, value: "Iv23liKVqQxHGDKcFDMp" }
+  - { variable: GITHUB_APP_CLIENT_SECRET, secret: GITHUB_APP_CLIENT_SECRET }
+  - { variable: GITHUB_APP_PRIVATE_KEY, secret: GITHUB_APP_PRIVATE_KEY }
+  - { variable: GITHUB_WEBHOOK_SECRET, secret: GITHUB_WEBHOOK_SECRET }

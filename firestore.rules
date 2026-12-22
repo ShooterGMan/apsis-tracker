@@ -1,0 +1,7 @@
+rules_version = '2';
+// Only our server reads and writes data. Browsers and apps go through it, never directly to the database.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} { allow read, write: if false; }
+  }
+}
