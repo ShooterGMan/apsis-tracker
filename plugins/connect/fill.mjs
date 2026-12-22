@@ -111,8 +111,9 @@ export function mergeReply(before, reply) {
 /**
  * Fills each project, a few at a time, with the chosen tool. Calls report(project, result) as each finishes, where result
  * is { ok, goal } or { ok: false, error }. A project counts as filled once its APSIS.md has a goal, plan and next step.
+ * @param {{ parallel?: number, timeoutMs?: number, tool?: string, runner?: (dir: string, timeoutMs: number) => Promise<{ code: number | null, out: string, err: string, reply?: string }> }} [options]
  */
-export async function fillAll(projects, report, { parallel = 3, timeoutMs = 6 * 60_000, tool = "claude", runner } = {}) {
+export async function fillAll(projects, report, { parallel = 3, timeoutMs = 6 * 60_000, tool = "claude", runner = /** @type {any} */ (null) } = {}) {
   const filler = FILLERS[tool];
   const run = runner ?? filler.run;
   const name = filler.label.replace(" Code", "");
